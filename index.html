@@ -1,0 +1,65 @@
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+
+<script>
+// একই Vercel Environment Variables কনফিগারেশন এখানেও কাজ করবে
+const firebaseConfig = {
+    apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "YOUR_FALLBACK_API_KEY",
+    authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+    databaseURL: process.env.NEXT_PUBLIC_FIREBASE_DATABASE_URL,
+    projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+    storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+    messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+    appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID
+};
+
+firebase.initializeApp(firebaseConfig);
+const database = firebase.database();
+
+// ডাটাবেজ থেকে রিয়েল-টাইমে ডাটা রিসিভ করা 
+database.ref('tiktokProfile').on('value', (snapshot) => {
+    const data = snapshot.val();
+    if (data) {
+        // লোডার হ্যান্ডেল করা
+        const ls = document.getElementById('LS'); if(ls) ls.classList.add('out');
+        const ms = document.getElementById('MS'); if(ms) ms.classList.remove('hidden');
+
+        // প্রোফাইল টেক্সট ও টাইটেল পরিবর্তন
+        if(data.siteTitle) document.title = data.siteTitle;
+        if(data.displayName) document.getElementById('FN').innerText = data.displayName;
+        if(data.username) document.getElementById('PU').innerText = '@' + data.username;
+        if(data.bio) document.getElementById('PB').innerText = data.bio;
+        
+        // অ্যাভাটার ছবি পরিবর্তন
+        if(data.avatar) {
+            const avatarImg = document.getElementById('PA');
+            if(avatarImg) avatarImg.src = data.avatar;
+        }
+
+        // পরিসংখ্যান (Stats) কার্ড আপডেট
+        if(data.followers) document.getElementById('SFO').innerText = data.followers;
+        if(data.following) document.getElementById('SF').innerText = data.following;
+        if(data.likes) document.getElementById('SL').innerText = data.likes;
+
+        // বটম বাটন ও অ্যাকশন লিংক পরিবর্তন
+        if(data.tiktok) {
+            const fab = document.getElementById('FAB');
+            const ft = document.getElementById('FT');
+            if(fab) fab.href = data.tiktok;
+            if(ft) ft.href = data.tiktok;
+        }
+
+        // সোশ্যাল গ্রিড ডায়নামিক লোড করা 
+        const grid = document.getElementById('SG');
+        if(grid) {
+            grid.innerHTML = '';
+            if(data.tiktok) grid.innerHTML += `<a href="${data.tiktok}" target="_blank" class="sbi" style="background:linear-gradient(135deg,#010101,#69C9D0)"><i class="fab fa-tiktok"></i><span>TikTok</span></a>`;
+            if(data.instagram) grid.innerHTML += `<a href="${data.instagram}" target="_blank" class="sbi" style="background:linear-gradient(45deg,#f09433,#dc2743,#bc1888)"><i class="fab fa-instagram"></i><span>Instagram</span></a>`;
+            if(data.youtube) grid.innerHTML += `<a href="${data.youtube}" target="_blank" class="sbi" style="background:#FF0000"><i class="fab fa-youtube"></i><span>YouTube</span></a>`;
+            if(data.facebook) grid.innerHTML += `<a href="${data.facebook}" target="_blank" class="sbi" style="background:#1877F2"><i class="fab fa-facebook"></i><span>Facebook</span></a>`;
+            if(data.twitter) grid.innerHTML += `<a href="${data.twitter}" target="_blank" class="sbi" style="background:#1DA1F2"><i class="fab fa-twitter"></i><span>Twitter</span></a>`;
+            if(data.telegram) grid.innerHTML += `<a href="${data.telegram}" target="_blank" class="sbi" style="background:#0088cc"><i class="fab fa-telegram"></i><span>Telegram</span></a>`;
+        }
+    }
+});
+</script>
